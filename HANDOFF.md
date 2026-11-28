@@ -11,6 +11,15 @@ for XIAO**, configured over BLE by a native iOS app. Monorepo: `app/` (Flutter)
 Since 2026-11-28 the app is a **multi-tool kit** with three tabs (`lib/kit_home.dart`):
 **Watch** (the original Watch Lab page, unchanged) · **Desk** · **Cameras**.
 
+**Step-by-step setup (build, sideload, PhoneBox, pairing, camera, troubleshooting): [docs/SETUP.md](docs/SETUP.md).**
+
+### Status 2026-11-28
+- Commit `a69286f` pushed; iOS build run `46167130574` green, artifact `watch-lab-ipa` (7.9 MB).
+- Verified on the PC: RTSP stream (ffmpeg, auth required), Dart client ↔ PhoneBox (pair, state, config,
+  camera frame). Not yet verified on the iPhone itself: sideload, QR scan, Local Network prompt.
+- Open items: PhoneBox autostart with `--port 8775` (not set up), Claude Code hook (user's choice),
+  then the watch to-dos below.
+
 ## Multi-tool kit: Desk + Cameras (2026-11-28)
 - **Desk** (`lib/desk_page.dart`) and **Cameras** (`lib/camera_page.dart`) are clients of the
   **PhoneBox** desktop agent (github.com/ersinkoc/phonebox, MIT) over its Wi-Fi API. Client code in
