@@ -38,6 +38,9 @@ dependencies:
   flutter_blue_plus: ^2.3.15
   shared_preferences: ^2.5.6
   geolocator: ^14.1.2
+  crypto: ^3.0.8
+  mobile_scanner: ^7.5.0
+  flutter_secure_storage: ^11.2.0
 
 dev_dependencies:
   flutter_test:

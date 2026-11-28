@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'face_designer.dart';
 import 'face_layout.dart';
 import 'face_painter.dart';
+import 'kit_home.dart';
 import 'nav_engine.dart';
 import 'nav_page.dart';
 import 'timers.dart';
@@ -116,7 +117,7 @@ class WatchLabApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const WatchLabPage(),
+      home: const KitHome(watch: WatchLabPage()),
     );
   }
 }

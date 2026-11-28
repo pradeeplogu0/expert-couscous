@@ -20,3 +20,7 @@ firmware/**/*.elf
 # ─── Misc ────────────────────────────────────────────────────────────
 *.log
 .DS_Store
+
+# Device credentials (Wi-Fi, Telegram, RTSP) - never commit
+firmware/**/secrets.h
+

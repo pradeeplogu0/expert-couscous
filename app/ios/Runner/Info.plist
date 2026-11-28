@@ -17,6 +17,10 @@
 	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Watch Lab uses Bluetooth to connect to your StepCounter watch.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Watch Lab uses the camera to scan the PhoneBox pairing QR code on your computer.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Watch Lab connects to the PhoneBox agent on your computer over your local network.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Watch Lab</string>
 	<key>CFBundleExecutable</key>

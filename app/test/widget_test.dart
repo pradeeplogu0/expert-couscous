@@ -31,4 +31,24 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Desk and Cameras tabs render unpaired at phone width', (tester) async {
+    tester.view.physicalSize = const Size(375, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const WatchLabApp());
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.tap(find.text('Desk'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Pair with your PC'), findsOneWidget);
+    expect(find.text('Scan QR code'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Cameras').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Pair with your PC on the Desk tab first.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

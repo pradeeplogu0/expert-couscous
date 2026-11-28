@@ -1,12 +1,47 @@
 # HANDOFF — Watch Lab (resume here)
 
-_Last updated: 2026-11-22. This file is the single source of truth for where the
+_Last updated: 2026-11-28. This file is the single source of truth for where the
 project stands and what to do next. Read it first before continuing._
 
 ## What this is
 A customizable watch/pendant on **Seeed XIAO ESP32-S3 (Sense) + Round Display
 for XIAO**, configured over BLE by a native iOS app. Monorepo: `app/` (Flutter)
 + `firmware/RoundWatchESP32/` (Arduino).
+
+Since 2026-11-28 the app is a **multi-tool kit** with three tabs (`lib/kit_home.dart`):
+**Watch** (the original Watch Lab page, unchanged) · **Desk** · **Cameras**.
+
+## Multi-tool kit: Desk + Cameras (2026-11-28)
+- **Desk** (`lib/desk_page.dart`) and **Cameras** (`lib/camera_page.dart`) are clients of the
+  **PhoneBox** desktop agent (github.com/ersinkoc/phonebox, MIT) over its Wi-Fi API. Client code in
+  `lib/phonebox/`: `pair_link.dart` (QR link rules, ported from PhoneBox's iOS app), `phonebox_client.dart`
+  (HTTPS pinned to the cert SHA-256 from the QR, Bearer token in the iOS Keychain, `X-PhoneBox-*` headers,
+  POST never resent), `desk_controller.dart` (polls only while Desk/Cameras is visible).
+- Endpoints used: `POST /api/pair/claim`, `GET /api/state` (1 s), `GET /api/approvals` (2 s),
+  `GET /api/config` (on `cfgVersion` change), `POST /api/media/{playpause|next|prev}`,
+  `POST /api/volume?op=up|down|mute|level=N`, `POST /api/run/{id}`,
+  `POST /api/approvals/{id}?decision=allow|deny|always|answer|skip`, `GET /api/camera?widget=<page>/<widget>`.
+  PhoneBox calls this API internal: re-check `agent/PhoneBox.Agent/Lan.cs` + `Program.cs` after PhoneBox updates.
+- **PhoneBox on this PC**: v0.9.32 in `%LOCALAPPDATA%\PhoneBox\app`, started with **`--port 8775`**
+  (8765 is BenchFlow). Wi-Fi API on **8766** (LAN on, host 192.168.1.10). Settings UI: http://127.0.0.1:8775/.
+  No autostart yet (start it with `PhoneBoxAgent.exe --port 8775`). A page **Security** holds a Camera widget
+  `security/cam1` for the RTSP camera "DFRobot Cam".
+- Claude Code approvals need PhoneBox's hook: PhoneBox settings › Claude › Install hook (edits `~/.claude/settings.json`).
+- Live check without an iPhone: `test_live/phonebox_live_test.dart` (pairs with a fresh code, reads state/config,
+  pulls a camera frame). Run: `$env:PB_LINK = (irm -Method Post http://127.0.0.1:8775/api/pair/start).link;
+  flutter test test_live/phonebox_live_test.dart`. It registers a phone "watchlab-selftest" in PhoneBox.
+
+## Security camera: DFRobot ESP32-S3 AI Camera (DFR1154)
+- Firmware `firmware/DFR1154CameraNode/` (Stage 5): Telegram bot (/photo /sensor /status /privacy), C6 motion
+  `GET /trigger`, `GET /snapshot`, and **RTSP** `rtsp://cam:<pass>@192.168.1.20:554/` (800x600 MJPEG, ~8-12 fps,
+  own FreeRTOS task, privacy mode blocks the stream too, IR on in the dark while watched).
+- Board on **COM5**, MAC `28:84:85:4f:a3:88`, IP 192.168.1.20, mDNS `dfrobotcam.local`.
+  FQBN `esp32:esp32:esp32s3:PSRAM=opi,FlashSize=16M,PartitionScheme=huge_app,CDCOnBoot=cdc`.
+- `secrets.h` (Wi-Fi, Telegram token, RTSP login) is **git-ignored**; template `secrets.example.h`.
+- RTSP library is vendored in `src/rtsp/` (ESP32-RTSPServer 1.3.5, MIT) with a fix: the original
+  `extractSessionID()` truncated the request after `Session:`, so ffmpeg/PhoneBox got 401 on PLAY.
+- The previous Stage 3 sketch (and the C6 MotionNode) are in `C:\Users\prade\Downloads\DFRobot_Motion_Cam`.
+  A full flash backup failed over USB-CDC (reads drop); Stage 3 can be rebuilt from that source.
 
 ## Hardware / environment
 - Board on **COM17**, MAC `cc:ba:97:0e:ff:0c`. (COM3 is a *different* board — an
